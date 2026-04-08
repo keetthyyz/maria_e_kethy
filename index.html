@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Previsão do Tempo</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(to right, #74ebd5, #acb6e5);
+      color: #333;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      display: inline-block;
+      margin-top: 20px;
+    }
+  </style>
+
+</head>
+<body>
+
+  <h1>Previsão do Tempo</h1>
+
+  <input type="text" id="cidade" placeholder="Digite a cidade">
+  <button onclick="buscarTempo()">Buscar</button>
+
+  <div id="resultado"></div>
+
+  <script>
+    async function buscarTempo() {
+      const cidade = document.getElementById("cidade").value.trim();
+      const resultado = document.getElementById("resultado");
+
+      if (!cidade) {
+        resultado.innerHTML = "Digite uma cidade";
+        return;
+      }
+
+      resultado.innerHTML = "Carregando...";
+
+      try {
+        const resposta = await fetch(`https://wttr.in/${cidade}?format=j1`);
+        const dados = await resposta.json();
+
+        const atual = dados.current_condition[0];
+
+        resultado.innerHTML = `
+          <div class="card">
+            <h2>${cidade}</h2>
+            <p>Temperatura: ${atual.temp_C}°C</p>
+            <p>Clima: ${atual.weatherDesc[0].value}</p>
+            <p>Umidade: ${atual.humidity}%</p>
+          </div>
+        `;
+
+      } catch (erro) {
+        resultado.innerHTML = "Erro ao buscar dados";
+        console.error(erro);
+      }
+    }
+  </script>
+
+</body>
+</html>
